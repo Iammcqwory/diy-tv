@@ -4,6 +4,7 @@ import "./globals.css";
 import styles from "./page.module.css";
 import Header from "./components/Header";
 import Sidebar from "./components/Sidebar";
+import { AppContextProvider } from "./context/AppContext";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,15 +22,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={inter.variable}> 
-        <div className={styles.youtubeApp}>
-          <Header />
-          <div className={styles.content}>
-            <Sidebar />
-            <main className={styles.main}>{children}</main>
+    <html lang="en" suppressHydrationWarning>
+      <body className={inter.variable} suppressHydrationWarning> 
+        <AppContextProvider>
+          <div className={styles.youtubeApp}>
+            <Header />
+            <div className={styles.content}>
+              <Sidebar />
+              <main className={styles.main}>{children}</main>
+            </div>
           </div>
-        </div>
+        </AppContextProvider>
       </body>
     </html>
   );

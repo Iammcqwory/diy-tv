@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "../page.module.css";
+import { useApp } from "../context/AppContext";
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { subscribedChannels } = useApp();
 
   const primaryLinks = [
     {
@@ -14,6 +16,16 @@ export default function Sidebar() {
       icon: (
         <svg viewBox="0 0 24 24" className={styles.sidebarIcon}>
           <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="currentColor" />
+        </svg>
+      ),
+    },
+    {
+      name: "Shorts",
+      href: "/shorts",
+      icon: (
+        <svg viewBox="0 0 24 24" className={styles.sidebarIcon}>
+          <path d="M10 14.65v-5.3L15 12l-5 2.65z" fill="currentColor" />
+          <path d="M17.77 10.32c-.77-.32-1.2-.5-1.2-.5L18 9.06c1.84-.96 2.53-3.23 1.56-5.06s-3.24-2.53-5.07-1.56L6 6.94c-1.29.68-2.07 2.04-2 3.49.07 1.42.93 2.67 2.22 3.25.03.01 1.2.5 1.2.5L6 14.93c-1.83.97-2.53 3.24-1.56 5.07.97 1.83 3.24 2.53 5.07 1.56l8.5-4.5c1.29-.68 2.06-2.04 1.99-3.49-.07-1.42-.94-2.68-2.23-3.25z" fill="var(--accent-red)" />
         </svg>
       ),
     },
@@ -29,16 +41,6 @@ export default function Sidebar() {
   ];
 
   const libraryLinks = [
-    {
-      name: "Subscriptions",
-      href: "#",
-      icon: (
-        <svg viewBox="0 0 24 24" className={styles.sidebarIcon}>
-          <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0-2-.9-2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z" fill="currentColor" />
-        </svg>
-      ),
-      disabled: true,
-    },
     {
       name: "Library",
       href: "#",
@@ -94,6 +96,32 @@ export default function Sidebar() {
               </div>
             </li>
           ))}
+        </ul>
+
+        {/* Dynamic Subscriptions Section */}
+        <div className={styles.sidebarDivider} />
+        <div style={{ padding: "0 16px 8px 16px", fontSize: "0.85rem", fontWeight: "bold", color: "var(--text-secondary)" }}>
+          Subscriptions
+        </div>
+        <ul className={styles.sidebarList}>
+          {subscribedChannels.size > 0 ? (
+            Array.from(subscribedChannels).map((channel) => (
+              <li key={channel} className={styles.sidebarItem}>
+                <div className={styles.sidebarLink} style={{ gap: '12px', padding: '8px 16px' }}>
+                  <img
+                    src={`https://api.dicebear.com/7.x/adventurer/svg?seed=${channel}`}
+                    alt={channel}
+                    style={{ width: '20px', height: '20px', borderRadius: '50%', background: 'var(--pill-bg)' }}
+                  />
+                  <span className={styles.sidebarLabel} style={{ fontSize: '0.88rem' }}>{channel}</span>
+                </div>
+              </li>
+            ))
+          ) : (
+            <div style={{ padding: "0 16px", fontSize: "0.8rem", color: "var(--text-secondary)", fontStyle: "italic" }}>
+              No subscriptions yet
+            </div>
+          )}
         </ul>
       </nav>
     </aside>

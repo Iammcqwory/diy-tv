@@ -1,0 +1,769 @@
+/* ===== Shorts Player — Full-Screen Vertical Feed ===== */
+
+.shortsPageContainer {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: calc(100vh - var(--header-height));
+  overflow: hidden;
+}
+
+/* Navigation Arrows */
+.navArrow {
+  position: absolute;
+  z-index: 20;
+  right: calc(50% - 220px);
+  background: var(--pill-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(12px);
+}
+
+.navArrow:hover:not(:disabled) {
+  background: var(--pill-bg-hover);
+  transform: scale(1.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.navArrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.navArrowUp {
+  top: 24px;
+}
+
+.navArrowDown {
+  bottom: 24px;
+}
+
+/* Progress Bar (left side dots) */
+.progressBar {
+  position: absolute;
+  left: calc(50% - 220px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 20;
+}
+
+.progressDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pill-bg-hover);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.progressDot:hover {
+  background: var(--text-secondary);
+  transform: scale(1.3);
+}
+
+.progressDotActive {
+  background: var(--accent-red);
+  height: 24px;
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(255, 0, 0, 0.4);
+}
+
+.progressDotPassed {
+  background: var(--text-secondary);
+}
+
+/* Scrollable Feed */
+.shortsFeed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 60px 0;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-type: y mandatory;
+}
+
+/* Individual Short Card */
+.shortCard {
+  position: relative;
+  width: 360px;
+  height: calc(100vh - var(--header-height) - 60px);
+  max-height: 700px;
+  min-height: 500px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+  scroll-snap-align: center;
+  background: #000;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
+  opacity: 0.4;
+  transform: scale(0.88);
+}
+
+.shortCardActive {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* Visual / Video Area */
+.shortVisual {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.shortVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* Gradient overlay for readability */
+.shortOverlayGradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.3) 30%,
+    rgba(0, 0, 0, 0) 50%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+}
+
+/* Play overlay */
+.playOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.playButton {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+}
+
+/* Bottom info (channel, title, music) */
+.shortBottomInfo {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 10;
+}
+
+.shortChannelRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shortChannelAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  object-fit: cover;
+  background: var(--pill-bg);
+}
+
+.shortChannelName {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.subscribeChip {
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: var(--accent-red);
+  border: none;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.subscribeChip:hover {
+  background: var(--accent-red-hover);
+}
+
+.subscribeChipActive {
+  background: rgba(255, 255, 255, 0.2);
+  color: #f1f1f1;
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.subscribeChipActive:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.shortTitle {
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.shortMusicRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0.8;
+}
+
+.shortMusicText {
+  color: #fff;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Side Action Buttons */
+.shortActions {
+  position: absolute;
+  right: 10px;
+  bottom: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  z-index: 10;
+}
+
+.shortActionBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, color 0.2s ease;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
+}
+
+.shortActionBtn:hover {
+  transform: scale(1.15);
+}
+
+.shortActionBtnActive {
+  color: var(--accent-red) !important;
+}
+
+/* Spinning Sound Disc */
+.soundDisc {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.soundDiscImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.soundDiscSpin {
+  animation: spinDisc 3s linear infinite;
+}
+
+@keyframes spinDisc {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Duration pill */
+.durationPill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: bold;
+  padding: 3px 8px;
+  border-radius: 4px;
+  z-index: 10;
+  letter-spacing: 0.5px;
+}
+
+/* Views pill */
+.viewsPill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  z-index: 10;
+}
+
+/* Counter pill */
+.counterPill {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 20px;
+  z-index: 20;
+  letter-spacing: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ===== Glassmorphic Modals ===== */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+
+.shareModal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  width: 100%;
+  max-width: 440px;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  overflow: hidden;
+  color: var(--text-primary);
+  animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modalHeader h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  transition: background 0.2s;
+}
+
+.closeBtn:hover {
+  background: var(--pill-bg-hover);
+  color: var(--text-primary);
+}
+
+.modalContent {
+  padding: 20px;
+}
+
+.shareTitle {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linkContainer {
+  display: flex;
+  gap: 8px;
+  background: var(--pill-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 6px 6px 6px 12px;
+  margin-bottom: 24px;
+}
+
+.shareInput {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.copyBtn {
+  background: #3ea6ff;
+  border: none;
+  color: #000;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.copyBtn:hover {
+  background: #65b8ff;
+}
+
+.copyBtnActive {
+  background: #2ba640 !important;
+  color: #fff;
+}
+
+.socialGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.socialItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.socialIcon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  background: var(--pill-bg);
+  border: 1px solid var(--border-color);
+  transition: transform 0.2s;
+}
+
+.socialItem:hover .socialIcon {
+  transform: translateY(-4px);
+}
+
+.socialCopy { color: #3ea6ff; }
+.socialWa { background: #25d366; border-color: #25d366; }
+.socialX { background: #000; color: #fff; border-color: #333; }
+.socialEmail { color: var(--text-secondary); }
+
+/* ===== Upload Form Style ===== */
+.uploadForm {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--text-primary);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formGroup label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.toggleGroup {
+  display: flex;
+  background: var(--pill-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.toggleBtn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.toggleBtnActive {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.uploadInput, .uploadSelect {
+  background: var(--pill-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 10px 14px;
+  border-radius: 8px;
+  outline: none;
+  font-size: 0.9rem;
+}
+
+.uploadInput:focus, .uploadSelect:focus {
+  border-color: #3ea6ff;
+}
+
+.uploadSubmitBtn {
+  background: #3ea6ff;
+  color: #000;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 650;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.2s;
+}
+
+.uploadSubmitBtn:hover {
+  background: #65b8ff;
+}
+
+/* ===== Comments Drawer ===== */
+.drawerOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 100;
+}
+
+.commentsDrawer {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 320px;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  animation: slideDrawer 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  color: var(--text-primary);
+}
+
+@keyframes slideDrawer {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.drawerHeader h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.drawerCommentForm {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.drawerInput {
+  flex: 1;
+  background: var(--pill-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.drawerInput:focus {
+  border-color: #3ea6ff;
+}
+
+.drawerSendBtn {
+  background: #3ea6ff;
+  border: none;
+  color: #000;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.drawerCommentsList {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drawerCommentItem {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.drawerCommentAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #a777e3, #6e8efb);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.drawerCommentContent {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.drawerCommentMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drawerCommentAuthor {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.drawerCommentTime {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.drawerCommentText {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .navArrow {
+    display: none;
+  }
+
+  .progressBar {
+    left: 8px;
+  }
+
+  .shortCard {
+    width: 320px;
+    min-height: 450px;
+  }
+}
+
+@media (max-width: 600px) {
+  .shortsPageContainer {
+    height: calc(100vh - var(--header-height));
+  }
+
+  .progressBar {
+    display: none;
+  }
+
+  .shortCard {
+    width: 100vw;
+    border-radius: 0;
+    max-height: none;
+    height: calc(100vh - var(--header-height) - 40px);
+  }
+
+  .counterPill {
+    bottom: 8px;
+  }
+  
+  .commentsDrawer {
+    max-width: 260px;
+  }
+}
